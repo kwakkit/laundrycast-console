@@ -51,3 +51,8 @@
 - 색은 의미 있는 곳에만 — 주 동작 · 막대는 primary, 상태색(warn · danger)은 상태에만 + 글자/기호를 함께(색만으로 전달 금지).
   숫자 열은 `td.num`(오른쪽 · tabular-nums), 대표 숫자는 화면당 하나(`.hero`).
 - 대시보드에 원본 행(기기 · 빨래)을 가져오지 말 것 — 필요한 지표는 `lc_console_overview` 에 집계로 추가.
+
+## 작업 마무리
+
+- 작업을 끝냈다고 보고하기 전에 `finish-task` 스킬(`.claude/skills/finish-task/SKILL.md`)의 세 단계를 거친다.
+- 모든 설명은 한국어로 쓴다.
