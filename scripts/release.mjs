@@ -8,7 +8,7 @@
 //
 // 계정 파일은 저장소 밖에 둔다(README '앱 배포'). 값은 출력하지 않는다.
 //   ~/.config/kwakkit/play-service-account.json   Google Cloud 서비스 계정 키
-//   ~/.config/kwakkit/app-store.json              {"keyId": "...", "issuerId": "...", "keyFile": "/…/AuthKey_….p8"}
+//   ~/.config/kwakkit/app-store.json              {"keyId": "...", "issuerId": "...", "teamId": "...", "keyFile": "/…/AuthKey_….p8"}
 import { spawnSync } from 'node:child_process';
 import { createSign } from 'node:crypto';
 import fs from 'node:fs';
@@ -93,22 +93,38 @@ async function uploadAndroid({ track, draft }) {
   console.log(`Google Play ${track} 에 올렸다: 버전 코드 ${versionCode}${draft ? ' (초안 — Play Console 에서 출시를 눌러야 나간다)' : ''}`);
 }
 
-function altool(...args) {
-  const { keyId, issuerId, keyFile } = readAccount('app-store.json');
-  if (!fs.existsSync(keyFile ?? '')) fail('app-store.json 의 keyFile 이 가리키는 .p8 파일이 없다');
-  const { status } = spawnSync(
-    'xcrun',
-    ['altool', ...args, '--api-key', keyId, '--api-issuer', issuerId, '--p8-file-path', keyFile],
-    { stdio: 'inherit' },
-  );
-  if (status !== 0) fail('App Store Connect 가 거절했다 — 위 메시지를 본다');
+function appStoreAccount() {
+  const account = readAccount('app-store.json');
+  if (!fs.existsSync(account.keyFile ?? '')) fail('app-store.json 의 keyFile 이 가리키는 .p8 파일이 없다');
+  return account;
+}
+
+async function checkAppStore() {
+  const { keyId, issuerId, keyFile } = appStoreAccount();
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const unsigned = `${encode({ alg: 'ES256', kid: keyId, typ: 'JWT' })}.${encode({ iss: issuerId, iat: now, exp: now + 300, aud: 'appstoreconnect-v1' })}`;
+  const signature = createSign('SHA256').update(unsigned).sign({ key: fs.readFileSync(keyFile), dsaEncoding: 'ieee-p1363' }, 'base64url');
+  const bundleId = applicationId();
+  const response = await fetch(`https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=${bundleId}&fields[apps]=bundleId`, {
+    headers: { authorization: `Bearer ${unsigned}.${signature}` },
+  });
+  if (!response.ok) fail(`App Store Connect 로그인 실패 (${response.status}) — API 키를 확인한다`);
+  const { data } = await response.json();
+  if (!data.some((app) => app.attributes.bundleId === bundleId)) fail(`App Store Connect 에 ${bundleId} 앱이 없다 — docs/app-release.md 의 "App Store 앱"을 본다`);
 }
 
 function uploadIos() {
   const dir = firstExisting('build/ios/ipa', 'ios/App/build/ipa');
   const ipa = dir && fs.readdirSync(dir).find((name) => name.endsWith('.ipa'));
   if (!ipa) fail('만든 .ipa 파일을 찾지 못했다');
-  altool('--upload-app', '-f', path.join(dir, ipa));
+  const { keyId, issuerId, keyFile } = appStoreAccount();
+  const { status } = spawnSync(
+    'xcrun',
+    ['altool', '--upload-app', '-f', path.join(dir, ipa), '--api-key', keyId, '--api-issuer', issuerId, '--p8-file-path', keyFile],
+    { stdio: 'inherit' },
+  );
+  if (status !== 0) fail('App Store Connect 가 거절했다 — 위 메시지를 본다');
   console.log('App Store Connect 에 올렸다. 처리가 끝나면 TestFlight 에 보인다.');
 }
 
@@ -136,7 +152,7 @@ if (platform === 'android') {
   const { call, edit } = await openPlay();
   await call('DELETE', `${PLAY}${edit}`);
 } else {
-  altool('--list-providers');
+  await checkAppStore();
 }
 console.log('스토어 계정 확인됨.');
 if (values.check) {
