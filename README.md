@@ -53,9 +53,31 @@ npm run build                # dist/
 
 ## 배포 (GitHub Pages)
 
-`main` 에 push 하면 `.github/workflows/deploy.yml` 이 검사 → 빌드 → Pages 배포.
-처음 한 번: 저장소 Settings → Pages → Source **GitHub Actions**, Settings → Secrets and variables → Actions →
-**Variables** 에 `VITE_SUPABASE_URL` · `VITE_SUPABASE_PUBLISHABLE_KEY`.
+| | 주소 | 배포되는 때 | 붙는 DB(저장소 변수) |
+|---|---|---|---|
+| 운영 서버 | https://kwakkit.github.io/laundrycast-console/ | `main` 에 합칠 때 | `VITE_SUPABASE_URL` · `VITE_SUPABASE_PUBLISHABLE_KEY` |
+| 개발 서버 | https://kwakkit.github.io/laundrycast-console/dev/ | `stage/<작업>-<YY-MM-DD>` 를 push 할 때 | `DEV_SUPABASE_URL` · `DEV_SUPABASE_PUBLISHABLE_KEY` |
+
+`.github/workflows/deploy.yml` 이 검사 → 빌드 → Pages 배포를 한다. `/dev/` 는 가장 마지막에 커밋된 `stage/` 브랜치다.
+개발 서버를 처음 만드는 순서와 DB·함수 반영은 [`hachagak-console` 의 `docs/servers.md`](https://github.com/kwakkit/hachagak-console/blob/main/docs/servers.md) 에 있다.
+처음 한 번: 저장소 Settings → Pages → Source **GitHub Actions**, Settings → Environments → github-pages 의 배포 브랜치에 `main` 과 `stage/*`.
+
+## 앱 (Android·iOS)
+
+같은 화면을 [Capacitor](https://capacitorjs.com) 로 감싼 앱이다. Node 24 이상, Android Studio, Xcode 가 필요하다. 앱 id 는 `com.kwakkit.laundrycast.console`.
+
+```bash
+npm run app:dev    # 개발 서버(.env.development.local) 화면을 android/·ios/ 에 넣는다
+npm run app:prod   # 운영 서버(.env.local) 화면을 넣는다
+npx cap open android   # Android Studio 에서 실행
+npx cap open ios       # Xcode 에서 실행
+```
+
+화면을 고칠 때마다 `app:dev`·`app:prod` 를 다시 돌려야 앱에 들어간다. 웹을 배포해도 설치된 앱은 바뀌지 않는다.
+
+### 앱 배포
+
+Claude 에게 "안드로이드 배포해", "ios 배포해"라고 한다. 처음 준비할 키·계정과 직접 돌리는 명령은 [`docs/app-release.md`](docs/app-release.md). 스토어에 올리는 앱은 항상 운영 서버에 붙는다.
 
 ## 보안
 

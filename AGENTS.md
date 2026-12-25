@@ -4,13 +4,14 @@ AI(Claude Code·Codex)와 사람이 같이 따르는 규칙이다. 제품 설명
 
 ## 이 저장소
 
-런디캐스트 콘솔. React + TypeScript + Vite. **공개 저장소**라 커밋·PR·캡처가 누구에게나 보인다. 패키지 매니저는 npm 이다.
+런디캐스트 콘솔. React + TypeScript + Vite, Capacitor 로 감싼 Android·iOS 앱. **공개 저장소**라 커밋·PR·캡처가 누구에게나 보인다. 패키지 매니저는 npm 이다.
 
 - 끝 검사
   - `npm run check` (타입 검사 + 린트 + 테스트)
   - `npm run build`
 - 훅·스킬을 바꿨으면 `node --test .claude/hooks/*.test.mjs .githooks/*.test.mjs`
-- **`main` 에 합치면 바로 운영에 배포된다** (`.github/workflows/deploy.yml` 이 검사 → 빌드 → GitHub Pages).
+- **`main` 에 합치면 바로 운영에 배포된다** (`.github/workflows/deploy.yml` 이 검사 → 빌드 → GitHub Pages). `stage/<작업>-<YY-MM-DD>` 를 push 하면 개발 서버(`/dev/`)에 배포된다. 앱은 사용자가 배포하라고 했을 때 app-release 스킬(`node scripts/release.mjs`)로 올린다.
+- 명령은 Node 24 이상에서 돌린다(Capacitor CLI 가 요구한다). `android/`·`ios/` 를 바꿨으면 `npm run app:prod` 뒤 두 앱을 빌드해 본다.
 - DB 마이그레이션은 `../hachagak-console/supabase/migrations/` 에만 둔다. 하차각과 런디캐스트가 Supabase 프로젝트 하나를 같이 쓴다.
 
 ## git
@@ -80,7 +81,7 @@ AI(Claude Code·Codex)와 사람이 같이 따르는 규칙이다. 제품 설명
 
 - 하지 않는다: `git reset --hard`·`rm -rf`·강제 push·DB 덤프(`pg_dump`)·`supabase db reset`. 도구 설정이 흔한 표기를 막아도, 막힌 일을 다른 표기·스크립트로 하지 않는다.
 - 승인 후에만: 운영에 닿는 Supabase 명령(`db push`·`functions deploy`·`secrets`·`link`·`db query`), 파일·브랜치 삭제, rebase·merge·stash·restore·clean, 외부 전송, CI·권한·운영 설정 변경, 스토어 제출. 지우기 전에 대상을 본다.
-- 개발용 DB 가 따로 없다. 연결되는 DB 는 실제 사용자가 쓰는 운영 DB 다. 확인은 조회로만 하고, 스키마 변경은 마이그레이션 파일로 쓴다.
+- 서버 구성은 `../hachagak-console/docs/servers.md` 에 있다. 개발 서버 값(`dev.json`·`.env.development.local`)으로 붙은 것이 아니면 모두 실제 사용자가 쓰는 운영 DB 다. 운영 DB 확인은 조회로만 하고, 스키마 변경은 마이그레이션 파일로 쓴다.
 
 ### 비밀값·개인정보
 

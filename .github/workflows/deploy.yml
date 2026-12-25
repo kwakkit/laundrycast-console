@@ -1,8 +1,10 @@
 name: Deploy to GitHub Pages
 
+# main → 운영(/laundrycast-console/), stage/* → 개발(/laundrycast-console/dev/).
+# Pages 는 한 번에 통째로 바뀌므로 어느 쪽을 push 해도 둘을 같이 만들고, 운영은 늘 main 에서 만든다.
 on:
   push:
-    branches: [main]
+    branches: [main, 'stage/*']
   workflow_dispatch:
 
 permissions:
@@ -19,9 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run check
@@ -31,6 +36,26 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Build development
+        # 개발 쪽이 깨져도 운영 배포(main push)는 막지 않는다.
+        continue-on-error: ${{ github.ref_name == 'main' }}
+        env:
+          VITE_SUPABASE_URL: ${{ vars.DEV_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.DEV_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          branch=$(git for-each-ref --sort=-committerdate --count=1 --format='%(refname:short)' refs/remotes/origin/stage/)
+          case "$GITHUB_REF_NAME" in stage/*) branch="origin/$GITHUB_REF_NAME" ;; esac
+          if [ -z "$branch" ]; then echo "stage/ 브랜치가 없어 개발 화면은 만들지 않는다"; exit 0; fi
+          test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_PUBLISHABLE_KEY" || { echo "::error::개발 서버 변수(DEV_SUPABASE_*)가 없다 — hachagak-console 의 docs/servers.md"; exit 1; }
+          test "$VITE_SUPABASE_URL" != "${{ vars.VITE_SUPABASE_URL }}" || { echo "::error::개발 서버 변수가 운영 서버를 가리킨다"; exit 1; }
+          git worktree add "$RUNNER_TEMP/dev" "$branch"
+          cd "$RUNNER_TEMP/dev"
+          npm ci
+          npm run check
+          npm run build -- --base=/laundrycast-console/dev/
+          mkdir -p "$GITHUB_WORKSPACE/dist/dev"
+          cp -R dist/. "$GITHUB_WORKSPACE/dist/dev/"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

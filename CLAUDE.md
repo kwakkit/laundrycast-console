@@ -36,6 +36,8 @@
 - `src/pages/` — `DashboardPage` · `NoticesPage` · `ConfigPage` · `ModelPage` · `FeedbackPage` · `LoginPage`. 화면 전환은 해시(`#/notices`) — 라우터 없음.
 - 테스트: `src/lib/*.test.ts`(node) · `src/App.test.tsx` · `src/pages/pages.test.tsx`(파일 첫 줄 `// @vitest-environment jsdom`,
   `../lib/api` 를 `vi.mock` 으로 갈아 끼움 — 실 Supabase 안 부름).
+- `android/` · `ios/` · `capacitor.config.ts` — 같은 화면을 감싼 앱(Capacitor). `scripts/build-app.mjs` 가 `dist-app/`(base `/`)을 만들어 넣는다.
+  웹용 `dist/`(base `/laundrycast-console/`)를 앱에 넣으면 파일 경로가 틀려 흰 화면이 된다. 상태 표시줄 여백은 `index.css` 의 `--inset-*`.
 - `src/index.css` — 색 토큰(`:root` 라이트, `prefers-color-scheme` · `[data-theme]` 다크). 앱과 같은 브랜드 색(라이트 `#1F6FD1`, 다크 `#4DB2FF`) · Noto Sans KR.
 
 ## 데이터 (공유 Supabase 프로젝트 `kwakkit`, ref `xsbdwhbrrvmdmpgzjdnm`)
@@ -43,7 +45,7 @@
 - 표: `lc_notices` · `lc_app_config` · `lc_feedback` · `lc_events` · `lc_admins`, 집계 `lc_console_overview(p_days)` — 0017.
   `lc_model_params`(0005, 관리자 쓰기 RLS 는 0017) — 앱은 예보 받을 때, `lc-send-push` 는 실행마다 읽는다.
 - **마이그레이션은 이 저장소에 두지 않는다** — 공유 DB 이력은 `../hachagak-console/supabase/migrations/` 한 곳(0017 이 이 콘솔용).
-  스키마를 바꾸려면 거기에 새 파일 + `supabase db push`.
+  스키마를 바꾸려면 거기에 새 파일 + `supabase db push --remote`(CLI 3).
 - 시각: DB 는 UTC, 화면은 Asia/Seoul(한국 단계). 집계 하루 경계도 Asia/Seoul.
 
 ## 규칙
