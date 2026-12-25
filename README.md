@@ -1,7 +1,7 @@
 # 런디캐스트 콘솔 (laundrycast-console)
 
 빨래 건조 예보 앱 **런디캐스트**를 운영하는 관리자 웹. React + TypeScript + Vite, 데이터는 Supabase(RLS).
-배포: GitHub Pages — `https://kwakkit.github.io/laundrycast-console/`
+배포: Vercel — `https://laundrycast-console.vercel.app`
 
 | 화면 | 하는 일 | 표 · 함수 |
 |---|---|---|
@@ -15,7 +15,7 @@
 ```bash
 npm install
 cp .env.example .env.local   # VITE_SUPABASE_URL · VITE_SUPABASE_PUBLISHABLE_KEY
-npm run dev                  # http://localhost:5173/laundrycast-console/
+npm run dev                  # http://localhost:5173/
 npm run check                # 타입 검사 + 린트 + 테스트
 npm run build                # dist/
 ```
@@ -36,7 +36,7 @@ npm run build                # dist/
 1. 작업 브랜치를 push 하고 `main` 으로 PR 을 만든다. PR 하나에는 요청한 변경 하나만 담는다.
 2. 설명에는 무엇을 왜 바꿨는지, 확인한 것, 배포할 때 할 일(없으면 "없음")을 쓴다.
 3. **머지가 곧 운영 배포다.** DB 마이그레이션이 먼저여야 하면 적용한 뒤에 머지한다.
-4. 머지한 뒤 Actions 결과와 배포된 화면을 본다.
+4. 머지한 뒤 Vercel 배포 결과와 배포된 화면을 본다.
 
 > AI 에게 시킬 때 — "PR 처리하기"
 
@@ -51,16 +51,18 @@ npm run build                # dist/
    select id from auth.users where email = 'YOUR_EMAIL';
    ```
 
-## 배포 (GitHub Pages)
+## 배포 (Vercel)
 
-| | 주소 | 배포되는 때 | 붙는 DB(저장소 변수) |
+| | 주소 | 배포되는 때 | 붙는 DB |
 |---|---|---|---|
-| 운영 서버 | https://kwakkit.github.io/laundrycast-console/ | `main` 에 합칠 때 | `VITE_SUPABASE_URL` · `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| 개발 서버 | https://kwakkit.github.io/laundrycast-console/dev/ | `stage/<작업>-<YY-MM-DD>` 를 push 할 때 | `DEV_SUPABASE_URL` · `DEV_SUPABASE_PUBLISHABLE_KEY` |
+| 운영 서버 | https://laundrycast-console.vercel.app | `main` 에 합칠 때 | 운영 (Vercel Production 환경 변수) |
+| 개발 서버 | 브랜치마다 따로 — Vercel 프로젝트의 Deployments 에서 연다 | `stage/<작업>-<YY-MM-DD>` 를 push 할 때 | 개발 (Vercel Preview 환경 변수) |
 
-`.github/workflows/deploy.yml` 이 검사 → 빌드 → Pages 배포를 한다. `/dev/` 는 가장 마지막에 커밋된 `stage/` 브랜치다.
-개발 서버를 처음 만드는 순서와 DB·함수 반영은 [`hachagak-console` 의 `docs/servers.md`](https://github.com/kwakkit/hachagak-console/blob/main/docs/servers.md) 에 있다.
-처음 한 번: 저장소 Settings → Pages → Source **GitHub Actions**, Settings → Environments → github-pages 의 배포 브랜치에 `main` 과 `stage/*`.
+- 설정은 `vercel.json` 에 있다. 검사(`npm run check`)를 통과해야 배포되고, 다른 이름의 브랜치는 배포하지 않는다.
+- 환경 변수는 `VITE_SUPABASE_URL`·`VITE_SUPABASE_PUBLISHABLE_KEY` 두 개다. 값을 바꾸면 다시 배포해야 반영된다.
+- `main`·`stage/` push 로 배포되려면 Vercel 프로젝트가 이 GitHub 저장소에 연결돼 있어야 한다.
+- 방문 속도는 Vercel 의 Speed Insights 로 본다. 앱에서는 켜지 않는다.
+- 개발 서버의 DB·함수 반영은 [`hachagak-console` 의 `docs/servers.md`](https://github.com/kwakkit/hachagak-console/blob/main/docs/servers.md) 에 있다.
 
 ## 앱 (Android·iOS)
 

@@ -30,11 +30,11 @@ node scripts/release.mjs ios                          # TestFlight. 심사 제�
 
 2. **Google Play 앱** — Play Console 에서 앱을 만들고 첫 `.aab` 는 화면에서 직접 올린다(`node scripts/build_release.mjs android` 로 만든다). 한 번도 출시하지 않은 앱에 스크립트로 올릴 때는 `--draft` 를 붙인다.
 3. **Google Play 업로드 계정** — Google Cloud 에서 Google Play Android Developer API 를 켜고 서비스 계정을 만든다. Play Console 의 사용자 및 권한에서 그 계정을 이 앱의 출시 권한으로 초대한다. JSON 키는 `~/.config/kwakkit/play-service-account.json` 에 둔다.
-4. **iOS 서명** — `npx cap open ios` 로 열어 App → Signing & Capabilities 의 Team 을 고르고 커밋한다(Apple Developer 유료 계정).
-5. **App Store 업로드 계정** — App Store Connect 에서 앱을 만들고, 사용자 및 액세스 → 통합에서 API 키(앱 관리 권한)를 만든다. `~/.config/kwakkit/app-store.json` 에 적는다.
+4. **App Store 앱** — App Store Connect 의 앱 → 새로운 앱에서 번들 ID 를 골라 만든다. 번들 ID 가 목록에 없으면 Apple Developer 의 Identifiers 에 먼저 등록한다.
+5. **App Store 업로드·서명 계정** — `~/.config/kwakkit/app-store.json` 에 적는다. 키는 App Store Connect 의 사용자 및 액세스 → 통합에서 만든 API 키, `teamId` 는 Apple Developer 의 팀 ID 다. 서명도 이 키로 하므로 Xcode 에서 Team 을 고르거나 커밋하지 않는다.
 
    ```json
-   { "keyId": "…", "issuerId": "…", "keyFile": "/…/AuthKey_….p8" }
+   { "keyId": "…", "issuerId": "…", "teamId": "…", "keyFile": "/…/AuthKey_….p8" }
    ```
 
 3번과 5번의 계정 파일은 같은 개발자 계정의 kwakkit 앱끼리 같이 쓴다.

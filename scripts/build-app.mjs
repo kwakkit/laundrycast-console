@@ -29,5 +29,5 @@ function run(script, args) {
 }
 
 run('typescript/bin/tsc', ['-b']);
-run('vite/bin/vite.js', ['build', '--mode', server.mode, '--base=/', '--outDir', 'dist-app']);
+run('vite/bin/vite.js', ['build', '--mode', server.mode, '--outDir', 'dist-app']);
 run('@capacitor/cli/bin/capacitor', ['sync']);

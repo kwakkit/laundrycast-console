@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
+import { archiveIos, iosSigningProblems } from './ios_archive.mjs';
 
 const PRODUCTION_URL = 'https://xsbdwhbrrvmdmpgzjdnm.supabase.co';
 const IOS_PROJECT = 'ios/App/App.xcodeproj';
@@ -16,7 +17,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const exists = (file) => fs.existsSync(path.join(root, file));
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const iosTeam = () => /DEVELOPMENT_TEAM = (\w+);/.exec(read(`${IOS_PROJECT}/project.pbxproj`))?.[1];
 
 function serverProblems() {
   const env = loadEnv('production', root);
@@ -27,10 +27,7 @@ function serverProblems() {
 }
 
 function signingProblems(platform) {
-  if (platform === 'ios') {
-    if (process.platform !== 'darwin') return ['iOS 는 맥에서만 만들 수 있다'];
-    return iosTeam() ? [] : ['iOS 서명 팀이 없다 — Xcode 에서 App → Signing & Capabilities → Team 을 고른다(Apple Developer 유료 계정)'];
-  }
+  if (platform === 'ios') return iosSigningProblems();
   if (!exists('android/key.properties')) return ['android/key.properties 가 없다 — README 의 "앱 배포"를 보고 업로드 키를 만든다'];
   const storeFile = /^storeFile\s*=\s*(.+)$/m.exec(read('android/key.properties'))?.[1].trim();
   const found = storeFile && fs.existsSync(path.resolve(root, 'android/app', storeFile));
@@ -60,24 +57,6 @@ function run(command, args, cwd = root) {
   if (status !== 0) process.exit(status ?? 1);
 }
 
-function buildIos() {
-  const output = path.join(root, 'ios/App/build');
-  const options = path.join(output, 'ExportOptions.plist');
-  fs.mkdirSync(output, { recursive: true });
-  fs.writeFileSync(
-    options,
-    `<?xml version="1.0" encoding="UTF-8"?>
-<plist version="1.0"><dict>
-<key>method</key><string>app-store-connect</string>
-<key>teamID</key><string>${iosTeam()}</string>
-</dict></plist>
-`,
-  );
-  const archive = path.join(output, 'App.xcarchive');
-  run('xcodebuild', ['-project', IOS_PROJECT, '-scheme', 'App', '-destination', 'generic/platform=iOS', '-archivePath', archive, '-allowProvisioningUpdates', 'archive']);
-  run('xcodebuild', ['-exportArchive', '-archivePath', archive, '-exportOptionsPlist', options, '-exportPath', path.join(output, 'ipa'), '-allowProvisioningUpdates']);
-}
-
 const [platform, option] = process.argv.slice(2);
 if (!['android', 'ios'].includes(platform) || (option !== undefined && option !== '--check')) {
   console.error('사용법: node scripts/build_release.mjs <android|ios> [--check]');
@@ -97,4 +76,4 @@ if (option === '--check') {
 run('npm', ['run', 'check']);
 run('npm', ['run', 'app:prod']);
 if (platform === 'android') run('./gradlew', ['bundleRelease'], path.join(root, 'android'));
-else buildIos();
+else archiveIos({ container: ['-project', path.join(root, IOS_PROJECT)], scheme: 'App', outputDir: path.join(root, 'ios/App/build') });
