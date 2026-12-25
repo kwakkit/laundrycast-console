@@ -10,7 +10,7 @@ AI(Claude Code·Codex)와 사람이 같이 따르는 규칙이다. 제품 설명
   - `npm run check` (타입 검사 + 린트 + 테스트)
   - `npm run build`
 - 훅·스킬을 바꿨으면 `node --test .claude/hooks/*.test.mjs .githooks/*.test.mjs`
-- **`main` 에 합치면 바로 운영에 배포된다** (`.github/workflows/deploy.yml` 이 검사 → 빌드 → GitHub Pages). `stage/<작업>-<YY-MM-DD>` 를 push 하면 개발 서버(`/dev/`)에 배포된다. 앱은 사용자가 배포하라고 했을 때 app-release 스킬(`node scripts/release.mjs`)로 올린다.
+- **`main` 에 합치면 바로 운영에 배포된다** (Vercel 이 검사 → 빌드 → 배포, 설정은 `vercel.json`). `stage/<작업>-<YY-MM-DD>` 를 push 하면 개발 DB 에 붙는 미리보기로 배포된다. `vercel --prod` 는 사용자가 운영 배포를 시켰을 때만 쓴다. Vercel 프로젝트의 첫 배포는 옵션이 없어도 운영으로 나간다. 앱은 사용자가 배포하라고 했을 때 app-release 스킬(`node scripts/release.mjs`)로 올린다.
 - 명령은 Node 24 이상에서 돌린다(Capacitor CLI 가 요구한다). `android/`·`ios/` 를 바꿨으면 `npm run app:prod` 뒤 두 앱을 빌드해 본다.
 - DB 마이그레이션은 `../hachagak-console/supabase/migrations/` 에만 둔다. 하차각과 런디캐스트가 Supabase 프로젝트 하나를 같이 쓴다.
 

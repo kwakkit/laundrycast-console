@@ -38,6 +38,9 @@ key.properties
 *.p12
 *.mobileprovision
 
+# Vercel CLI 연결 정보
+.vercel
+
 # 환경 변수(키)
 .env
 .env.*

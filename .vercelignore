@@ -1,0 +1,16 @@
+# 이 파일이 있으면 Vercel CLI 는 .gitignore 를 보지 않는다. 비밀값과 빌드 결과를 여기에도 적는다.
+.env
+.env.*
+node_modules
+dist
+dist-app
+key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+
+# 네이티브 프로젝트는 Vercel 이 아니라 각 빌드 도구로 만든다.
+/android
+/ios
