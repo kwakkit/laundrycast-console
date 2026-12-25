@@ -1,5 +1,7 @@
 # 런디캐스트 콘솔 (laundrycast-console)
 
+@AGENTS.md
+
 런디캐스트(`../laundrycast/`) 운영용 관리자 웹. React 18 + TypeScript + Vite, Supabase(`@supabase/supabase-js`).
 하차각 콘솔과는 **별개**(표 · 관리자 모두 따로). 실행 · 배포 · 관리자 등록은 [README.md](README.md).
 
