@@ -45,7 +45,7 @@
 - 표: `lc_notices` · `lc_app_config` · `lc_feedback` · `lc_events` · `lc_admins`, 집계 `lc_console_overview(p_days)` — 0017.
   `lc_model_params`(0005, 관리자 쓰기 RLS 는 0017) — 앱은 예보 받을 때, `lc-send-push` 는 실행마다 읽는다.
 - **마이그레이션은 이 저장소에 두지 않는다** — 공유 DB 이력은 `../hachagak-console/supabase/migrations/` 한 곳(0017 이 이 콘솔용).
-  스키마를 바꾸려면 거기에 새 파일 + `supabase db push`.
+  스키마를 바꾸려면 거기에 새 파일 + `supabase db push --remote`(CLI 3).
 - 시각: DB 는 UTC, 화면은 Asia/Seoul(한국 단계). 집계 하루 경계도 Asia/Seoul.
 
 ## 규칙
